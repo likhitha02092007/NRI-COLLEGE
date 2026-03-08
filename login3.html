@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College Portal</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    display: flex;
+    height: 100vh;
+}
+
+/* Left Side Branding */
+.left {
+    width: 50%;
+    background: linear-gradient(to right, #141e30, #243b55);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.left h1 {
+    font-size: 40px;
+}
+
+.left p {
+    margin-top: 10px;
+    font-size: 18px;
+}
+
+/* Right Side Form */
+.right {
+    width: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f4f6f9;
+}
+
+.form-box {
+    width: 350px;
+}
+
+.form-box h2 {
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.input-group {
+    position: relative;
+    margin-bottom: 25px;
+}
+
+.input-group input,
+.input-group select {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-bottom: 2px solid #ccc;
+    outline: none;
+    background: transparent;
+    font-size: 16px;
+}
+
+.input-group label {
+    position: absolute;
+    left: 0;
+    top: 12px;
+    color: #777;
+    transition: 0.3s;
+}
+
+.input-group input:focus + label,
+.input-group input:not(:placeholder-shown) + label,
+.input-group select:focus + label,
+.input-group select:not([value=""]) + label {
+    top: -10px;
+    font-size: 12px;
+    color: #243b55;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: #243b55;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #141e30;
+}
+
+.error {
+    color: red;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.success {
+    color: green;
+    text-align: center;
+    margin-top: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="left">
+    <h1>NRIIT AGIRIPALLI</h1>
+    <p>Welcome To NRIIT</p>
+</div>
+
+<div class="right">
+    <div class="form-box">
+        <h2>Student Login</h2>
+
+        <div class="input-group">
+            <input type="text" id="name" placeholder=" ">
+            <label>Student Name</label>
+            <div class="error" id="nameError"></div>
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="roll" placeholder=" ">
+            <label>Roll Number</label>
+            <div class="error" id="rollError"></div>
+        </div>
+
+        <div class="input-group">
+            <select id="year">
+                <option value=""></option>
+                <option>1</option>
+                <option>2</option>
+                <option>3</option>
+                <option>4</option>
+            </select>
+            <label>Year</label>
+            <div class="error" id="yearError"></div>
+        </div>
+
+        <div class="input-group">
+            <select id="branch">
+                <option value=""></option>
+                <option>CSE</option>
+                <option>ECE</option>
+                <option>EEE</option>
+                <option>MECH</option>
+                <option>CIVIL</option>
+                <option>CSM</option>
+            <option>AIML</option> 
+            <option>AIDS</option>
+            </select>
+            <label>Branch</label>
+            <div class="error" id="branchError"></div>
+        </div>
+
+        <button onclick="submitForm()">Submit</button>
+        <div class="success" id="successMsg"></div>
+
+    </div>
+</div>
+
+<script>
+function submitForm() {
+
+    let name = document.getElementById("name").value.trim();
+    let roll = document.getElementById("roll").value.trim();
+    let year = document.getElementById("year").value;
+    let branch = document.getElementById("branch").value;
+
+    let nameError = document.getElementById("nameError");
+    let rollError = document.getElementById("rollError");
+    let yearError = document.getElementById("yearError");
+    let branchError = document.getElementById("branchError");
+    let successMsg = document.getElementById("successMsg");
+
+    nameError.innerHTML = "";
+    rollError.innerHTML = "";
+    yearError.innerHTML = "";
+    branchError.innerHTML = "";
+    successMsg.innerHTML = "";
+
+    let valid = true;
+
+    if (!name.match(/^[a-zA-Z ]+$/)) {
+        nameError.innerHTML = "Enter valid name";
+        valid = false;
+    }
+
+    if (!roll.match(/^[0-9anda-zA-Z]+$/)) {
+        rollError.innerHTML = "Roll must be numeric";
+        valid = false;
+    }
+
+    if (year === "") {
+        yearError.innerHTML = "Select year";
+        valid = false;
+    }
+
+    if (branch === "") {
+        branchError.innerHTML = "Select branch";
+        valid = false;
+    }
+
+    if (valid) {
+        fetch("http://localhost:3000/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ name, roll, year, branch })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                successMsg.innerHTML = "Login Successful!";
+            } else {
+                successMsg.innerHTML = data.message;
+            }
+        })
+        .catch(() => {
+            successMsg.innerHTML = "Server error!";
+        });
+    }
+}
+</script>
+
+</body>
+</html>
